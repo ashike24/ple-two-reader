@@ -282,17 +282,18 @@ class Task:
       argv += ["-nt", "--no-mcp"]
     else:
       argv += ["-e", str(HERE / "task-tools.ts")]
+      if tools == "read":  # leaving them unregistered would expose Pi's own
+        argv += ["--exclude-tools", "write,edit"]
     argv += ["--provider", self.provider, "--model", self.model]
     if self.provider == "anthropic":
       argv += ["--thinking", "max"]
     argv += ["--append-system-prompt",
              prompts.SYSTEM.format(workdir=self.session.workdir, minutes=int(budget // 60)) + note]
-    env = {**self.env, "TASK_READONLY": "1" if tools == "read" else ""}
     phase, begun, stopped = Phase(self.session, name, self.model, final), time.monotonic(), False
     code: int | None = None
     try:
       done = await asyncio.wait_for(
-          taskbridge.run_process(argv, self.session, env=env, cwd=str(work), on_line=phase.on_line,
+          taskbridge.run_process(argv, self.session, env=self.env, cwd=str(work), on_line=phase.on_line,
                                  stdin=prompt.encode(), stop_before_sec=STOP_BEFORE_SEC, log_prefix=f"{name}: "),
           budget,
       )

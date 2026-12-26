@@ -16,8 +16,6 @@
  * Routes pi's read, write, edit, and bash tools to the task container through
  * the taskbridge Relay (TASK_RELAY_URL). The tools resolve relative paths and
  * run commands in the task's working directory (TASK_WORKDIR).
- *
- * Modified by Ashik E, 2026: TASK_READONLY=1 leaves out write and edit.
  */
 import {
   type ExtensionAPI,
@@ -33,8 +31,6 @@ import path from 'node:path';
 
 const RELAY = process.env.TASK_RELAY_URL ?? "";
 const WORKDIR = process.env.TASK_WORKDIR ?? "/";
-// Set for sessions that only look: they get no write or edit tool.
-const READONLY = process.env.TASK_READONLY === "1";
 const MAX_EXEC_SEC = 600;
 const IMAGES: Record<string, string> = {
 	".png": "image/png",
@@ -172,8 +168,8 @@ export default function registerTaskTools(pi: ExtensionAPI) {
 		}),
 	);
 	// The relay's write_file creates missing parent directories.
-	if (!READONLY) register(createWriteToolDefinition(WORKDIR, { operations: { writeFile: writeOp, mkdir: async () => {} } }));
-	if (!READONLY) register(createEditToolDefinition(WORKDIR, { operations: { readFile: readOp, writeFile: writeOp, access } }));
+	register(createWriteToolDefinition(WORKDIR, { operations: { writeFile: writeOp, mkdir: async () => {} } }));
+	register(createEditToolDefinition(WORKDIR, { operations: { readFile: readOp, writeFile: writeOp, access } }));
 	register(
 		createBashToolDefinition(WORKDIR, {
 			operations: {

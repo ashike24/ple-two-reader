@@ -11,7 +11,7 @@ An agent that checks its own work repeats its own misreading. Here two sessions 
 | `delivery.py` | Find required files, test that they open, back up and restore them |
 | `modelproxy.py` | Wait out rate limits, retry server errors, notice a used-up daily quota |
 | `prompts.py` | All prompts |
-| `task-tools.ts`, `taskbridge.py`, `serve.py` | From the sample; `task-tools.ts` gained a read-only mode |
+| `task-tools.ts`, `taskbridge.py`, `serve.py` | Unchanged from the sample |
 
 Switches in `submission.yaml`: `RECOVERY`, `TWO_READER`, `MARGIN`, `THINKING_LEVEL`, `TOTAL_SEC`.
 
